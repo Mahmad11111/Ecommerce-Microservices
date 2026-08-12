@@ -1,0 +1,30 @@
+version: '3.8'
+
+services:
+  # RabbitMQ Message Broker Container
+  rabbitmq:
+    image: rabbitmq:4-management
+    container_name: rabbitmq_broker
+    ports:
+      - "5672:5672"   # AMQP protocol port for apps
+      - "15672:15672" # Management UI dashboard port
+    environment:
+      RABBITMQ_DEFAULT_USER: guest
+      RABBITMQ_DEFAULT_PASS: guest
+    networks:
+      - ecommerce-net
+
+  # Order Service Microservice Container
+  order-service:
+    build: ./order-service
+    container_name: order_microservice
+    depends_on:
+      - rabbitmq
+    environment:
+      - PYTHONUNBUFFERED=1
+    networks:
+      - ecommerce-net
+
+networks:
+  ecommerce-net:
+    driver: bridge
